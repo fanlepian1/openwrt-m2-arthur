@@ -185,7 +185,7 @@ jobs:
 
           make defconfig -j$(nproc)
           if [[ "${WRT_CONFIG,,}" != *test* ]]; then
-            bash "$GITHUB_WORKSPACE/Scripts/CheckUA3F.sh" .config
+            bash "$GITHUB_WORKSPACE/Scripts/CheckFirmwarePackages.sh" .config
           fi
           make clean -j$(nproc)
 
@@ -233,7 +233,7 @@ jobs:
 
           if [[ "$WRT_TEST" != 'true' ]]; then
             if [[ "${WRT_CONFIG,,}" != *test* ]]; then
-              bash "$GITHUB_WORKSPACE/Scripts/CheckUA3F.sh" "./bin/targets/$WRT_TARGET/$WRT_SUBTARGET"
+              bash "$GITHUB_WORKSPACE/Scripts/CheckFirmwarePackages.sh" "./bin/targets/$WRT_TARGET/$WRT_SUBTARGET"
             fi
             echo "WRT_KVER=$(find ./bin/targets/ -type f -name '*.manifest' -exec awk '$1 == "kernel" { print $NF }' {} + | sort -u | paste -sd ' ' -)" >> "$GITHUB_ENV"
             echo "WRT_LIST=$(find ./bin/targets/ -type f -name '*.manifest' -exec awk '$1 ~ /^luci-(app|theme)/ { print $1 }' {} + | sort -u | paste -sd ' ' -)" >> "$GITHUB_ENV"

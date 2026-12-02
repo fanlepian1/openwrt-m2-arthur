@@ -1,0 +1,7 @@
+{
+  "luci-app-giwifi": {
+    "description": "Configure GIWIFI portal login",
+    "read": { "uci": ["giwifi"] },
+    "write": { "uci": ["giwifi"] }
+  }
+}

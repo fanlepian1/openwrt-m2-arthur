@@ -19,8 +19,8 @@
 
 额外加入：
 
-- **UA3F**：改写 User-Agent，并编入所需 iptables / nftables 内核模块
-- **SMART SRun**（`luci-app-smart-srun`）：深澜校园网 Web 认证，LuCI 路径为「服务 → SMART SRun」
+- **UA3F 3.7.0**：内置 iptables / nftables 内核模块。新装固件的默认配置沿用现有路由器的 REDIRECT 模式、规则和 TTL 设置。
+- **GIWIFI**（`luci-app-giwifi`）：LuCI 路径为「服务 → GIWIFI」。默认门户为 `http://10.9.245.4/`，认证请求使用预设的 Windows Edge 128 User-Agent。刷机后在页面填写账号和密码，勾选启用并保存应用。
 
 ## 使用方法
 

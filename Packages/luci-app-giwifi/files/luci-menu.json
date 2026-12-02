@@ -1,0 +1,8 @@
+{
+  "admin/services/giwifi": {
+    "title": "GIWIFI",
+    "order": 70,
+    "action": { "type": "view", "path": "giwifi/settings" },
+    "depends": { "acl": ["luci-app-giwifi"], "uci": { "giwifi": true } }
+  }
+}

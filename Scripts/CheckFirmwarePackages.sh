@@ -6,6 +6,7 @@ set -euo pipefail
 config_dir="$(dirname "${BASH_SOURCE[0]}")/../Config"
 mapfile -t required < <(sed -n 's/^CONFIG_PACKAGE_\(.*\)=y$/\1/p' "$config_dir/UA3F.txt")
 test "${#required[@]}" -gt 0
+required+=(luci-app-giwifi)
 missing=0
 
 if [[ "$1" == .config ]]; then
@@ -33,7 +34,7 @@ else
 				missing=1
 			fi
 		done
-		printf 'Checked UA3F packages in %s\n' "${manifests[0]}"
+		printf 'Checked UA3F and GIWIFI packages in %s\n' "${manifests[0]}"
 	done
 fi
 
