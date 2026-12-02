@@ -159,6 +159,9 @@ jobs:
         run: |
           cd ./wrt/
 
+          if grep -Fxq 'CONFIG_FEED_video=n' "$GITHUB_WORKSPACE/Config/GENERAL.txt"; then
+            sed -i '/^src-git video /d' feeds.conf.default
+          fi
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
