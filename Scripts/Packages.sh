@@ -54,7 +54,7 @@ UPDATE_PACKAGE "netwizard" "sirpdboy/luci-app-netwizard" "main"
 UPDATE_PACKAGE "viking" "VIKINGYFY/packages" "main" "" "axonhub gecoosac sing-box luci-app-homeproxy luci-app-timewol luci-app-wolplus luci-app-wolultra"
 
 # UA3F 与本仓库的 GIWIFI 认证包
-UPDATE_PACKAGE "UA3F" "SunBK201/UA3F" "v3.7.0" "name" || exit 1
+UPDATE_PACKAGE "UA3F" "SunBK201/UA3F" "v3.7.0"
 cp "$GITHUB_WORKSPACE/Config/UA3F-default.conf" ./UA3F/openwrt/files/ua3f.conf || exit 1
 cp -a "$GITHUB_WORKSPACE/Packages/luci-app-giwifi" ./ || exit 1
 

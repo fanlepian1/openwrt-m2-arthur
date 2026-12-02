@@ -20,21 +20,45 @@ else
 	shopt -s nullglob
 	mapfile -t devices < <(sed -n 's/^CONFIG_TARGET_DEVICE_.*_DEVICE_\(.*\)=y$/\1/p' "$config_dir/$WRT_CONFIG.txt")
 	test "${#devices[@]}" -gt 0
+	scratch=$(mktemp -d)
+	trap 'rm -rf -- "$scratch"' EXIT
+	host_bin="$PWD/staging_dir/host/bin"
 	for device in "${devices[@]}"; do
-		manifests=("$1"/*-"$device".manifest)
-		images=("$1"/*-"$device"-*-sysupgrade.bin)
-		if (( ${#manifests[@]} != 1 || ${#images[@]} == 0 )); then
-			printf '%s is missing its firmware image or package manifest\n' "$device" >&2
+		images=("$1"/*-"$device"-squashfs-sysupgrade.bin)
+		if (( ${#images[@]} != 1 )); then
+			printf 'Expected one SquashFS sysupgrade image for %s\n' "$device" >&2
 			missing=1
 			continue
 		fi
+
+		# The build's default manifest describes the shared rootfs. Read each device's image.
+		image=${images[0]}
+		manifest=${image%-squashfs-sysupgrade.bin}.manifest
+		root="$scratch/$device"
+		tar -xOf "$image" --wildcards 'sysupgrade-*/root' > "$scratch/root.squashfs"
+		if grep -Fxq 'CONFIG_USE_APK=y' .config; then
+			database=lib/apk/db/installed
+			"$host_bin/unsquashfs4" -no-progress -d "$root" "$scratch/root.squashfs" "$database" etc/config/ua3f
+			test -s "$root/$database"
+			"$host_bin/apk" --root "$root" --no-logfile list --quiet --manifest --no-network \
+				--repositories-file /dev/null | sort | sed 's/ / - /' > "$manifest"
+		else
+			database=usr/lib/opkg/status
+			"$host_bin/unsquashfs4" -no-progress -d "$root" "$scratch/root.squashfs" "$database" etc/config/ua3f
+			test -s "$root/$database"
+			"$host_bin/opkg" --offline-root "$root" --add-dest root:/ list-installed > "$manifest"
+		fi
+		if ! cmp -s "$config_dir/UA3F-default.conf" "$root/etc/config/ua3f"; then
+			printf 'UA3F defaults in %s do not match the router configuration\n' "$image" >&2
+			missing=1
+		fi
 		for package in "${required[@]}"; do
-			if ! awk -v package="$package" '$1 == package { found = 1 } END { exit !found }' "${manifests[0]}"; then
-				printf '%s is missing from %s\n' "$package" "${manifests[0]}" >&2
+			if ! awk -v package="$package" '$1 == package { found = 1 } END { exit !found }' "$manifest"; then
+				printf '%s is missing from %s\n' "$package" "$manifest" >&2
 				missing=1
 			fi
 		done
-		printf 'Checked UA3F and GIWIFI packages in %s\n' "${manifests[0]}"
+		printf 'Checked UA3F and GIWIFI packages in %s\n' "$manifest"
 	done
 fi
 
