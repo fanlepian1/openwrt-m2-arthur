@@ -40,8 +40,11 @@ else
 			database=lib/apk/db/installed
 			"$host_bin/unsquashfs4" -no-progress -d "$root" "$scratch/root.squashfs" "$database" etc/config/ua3f
 			test -s "$root/$database"
-			"$host_bin/apk" --root "$root" --no-logfile list --quiet --manifest --no-network \
-				--repositories-file /dev/null | sort | sed 's/ / - /' > "$manifest"
+			# OpenWrt's installed database stores names and versions on P: and V: lines.
+			awk '/^P:/ { name = substr($0, 3) } /^V:/ && name != "" {
+				print name " - " substr($0, 3)
+				name = ""
+			}' "$root/$database" | LC_ALL=C sort > "$manifest"
 		else
 			database=usr/lib/opkg/status
 			"$host_bin/unsquashfs4" -no-progress -d "$root" "$scratch/root.squashfs" "$database" etc/config/ua3f
